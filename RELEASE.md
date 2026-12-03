@@ -1,3 +1,13 @@
+# Saola Compiler v3.11.0
+
+New option `CompileOptions::$viewFormat` (CLI `--view-format=class|descriptor`, default `class`).
+
+- `descriptor` emits the view as a plain object, `export default { path, type, config, setup({ App, view, data, systemData }) { … } }`, with no `import` from `@saolabs/client` and no `extends`. The body of `setup` is the constructor body the `class` format already produced, so `render()`, state declarations and marker ids are unchanged. Blade output is byte-identical between the two formats. `@saolabs/client` 1.14 builds the View and passes `App` at run time. State must live inside `setup` (one copy per instance); only module-level constants are shared between instances.
+- Any other value is a compile error. The default `class` output is unchanged.
+- New template `resources/templates/view.descriptor.js`. The Rust port (`saola-compiler`) has the same target (`rust-saoc view-file --view-format=descriptor`) and its `gates/file.sh` compares it byte for byte with this compiler on all 162 `view-file` fixtures.
+
+Validation: 364 compiler tests (5 new); parity gates of the Rust port green (view-file 855 files, handler 3010/3010, blocks, SSR, hydrate, layout); `@saolabs/client` 1.14 loads descriptor output from this compiler in `tests/view/compiled-descriptor.test.ts`.
+
 # Saola Compiler v3.10.0
 
 `href(...)` compiles to `App.Router.href(...)` in expressions, `:attr` shorthands and `{{ }}` attributes, and stays a PHP call in Blade (the `href()` helper of `saola/core` 2.13). It is treated as a PHP builtin by the preprocessor and is not reported as a helper missing on one side. `route()` is unchanged.
