@@ -40,6 +40,16 @@ final class SaolaCompiler
         $this->wrapperTemplate = $wrapper;
     }
 
+    private function descriptorTemplate(): string
+    {
+        $template = file_get_contents(dirname(__DIR__).'/resources/templates/view.descriptor.js');
+        if (!is_string($template)) {
+            throw new \RuntimeException('Không thể nạp template view.descriptor.js.');
+        }
+
+        return $template;
+    }
+
     public function directives(): DirectiveRegistry
     {
         return $this->directiveRegistry;
@@ -92,7 +102,7 @@ final class SaolaCompiler
                     '@php($__saola_auth_snapshot__ = app(\\Saola\\Core\\Services\\ClientAuth::class)->export(request()))'."\n"
                     .'@useState($__auth__, ('.$user.' === null ? null : (object) '.$user.'))', $compiledBlade);
             }
-            $mainCompiler = new MainCompiler($this->viewTemplate, $mode, $this->wrapperTemplate, $typedJs->types, $typedJs->nativeComputed, $typedJs->emptyObjectDefaults, $this->directiveRegistry->helpers(), $options->clientHelpers);
+            $mainCompiler = new MainCompiler($options->viewFormat === 'descriptor' ? $this->descriptorTemplate() : $this->viewTemplate, $mode, $this->wrapperTemplate, $typedJs->types, $typedJs->nativeComputed, $typedJs->emptyObjectDefaults, $this->directiveRegistry->helpers(), $options->clientHelpers);
             $mainCompiler->fuseRows = $options->fuseRows;
             $compiledJs = $mainCompiler
                 ->compileBladeToJs(
@@ -279,6 +289,9 @@ final class SaolaCompiler
     {
         if ($options->viewPath === '' || $options->functionName === '' || $options->factoryName === '') {
             throw new CompileException('viewPath, functionName và factoryName không được rỗng.', $options->viewPath);
+        }
+        if (!in_array($options->viewFormat, ['class', 'descriptor'], true)) {
+            throw new CompileException('viewFormat phải là class hoặc descriptor.', $options->viewPath);
         }
         if ($options->sandbox && $options->lang === Lang::Ts) {
             throw new CompileException('Runtime sandbox chỉ hỗ trợ JavaScript, không hỗ trợ TypeScript.', $options->viewPath);
