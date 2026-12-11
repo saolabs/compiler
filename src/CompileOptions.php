@@ -33,6 +33,12 @@ final class CompileOptions
          * `@saolabs/builder` ≥ 1.7 tự bật khi client của dự án đủ mới.
          */
         public bool $fuseRows = false,
+        /**
+         * `class` (mặc định): module import `@saolabs/client` và `extends View/ViewController`.
+         * `descriptor`: object thuần, KHÔNG import, KHÔNG extends; runtime dựng View và truyền App lúc
+         * chạy (client có `ViewDescriptor`). Hợp cho theme/gói build rời — không thể nhân đôi runtime.
+         */
+        public string $viewFormat = 'class',
     ) {
     }
 
@@ -71,6 +77,7 @@ final class CompileOptions
             publicBaseUrl: (string) ($data['publicBaseUrl'] ?? ''),
             clientHelpers: self::helperNames($data['clientHelpers'] ?? $data['client-helpers'] ?? []),
             fuseRows: filter_var($data['fuseRows'] ?? $data['fuse-rows'] ?? false, FILTER_VALIDATE_BOOL),
+            viewFormat: strtolower((string) ($data['viewFormat'] ?? $data['view-format'] ?? 'class')),
         );
     }
 
